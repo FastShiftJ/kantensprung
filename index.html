@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kantensprung</title>
+<meta name="claude:search" content="Kantensprung ist ein Rhythmus-Plattformspiel im Stil von Geometry Dash. Ein Würfel läuft von selbst, man springt per Tippen, Klick oder Leertaste im Takt über Stacheln, Blöcke und Sägen und wird zu Schiff, Kugel oder Welle. Drei Levels mit eigener Musik und kräftigen Scherenschnitt-Farben, Übungsmodus mit Checkpoints, Münzen und wählbare Figuren.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Unbounded:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+
+<main id="menu">
+  <header>
+    <h1>Kantensprung</h1>
+    <nav><button id="bFig" class="ghost">Figur</button><button id="bSet" class="ghost">Einstellungen</button></nav>
+  </header>
+  <section id="sheet">
+    <div id="tabs" role="group" aria-label="Level wählen"></div>
+    <div id="info">
+      <div class="bars">
+        <div><span>Normal</span><i><b id="mN"></b></i><em id="tN"></em></div>
+        <div><span>Übung</span><i><b id="mP"></b></i><em id="tP"></em></div>
+      </div>
+      <canvas id="coins" width="180" height="60" role="img"></canvas>
+      <div class="go"><button id="bPlay" class="main">Spielen</button><button id="bPrac">Üben</button></div>
+    </div>
+    <p id="hint">Tippen, klicken oder Leertaste springt. Gedrückt halten springt weiter oder lässt Schiff und Welle steigen.</p>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div id="prog"><i><b id="pBar"></b></i><span id="pTxt">0 %</span></div>
+  <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
+  <div id="cps" hidden><button id="bCp">Checkpoint</button><button id="bDel">Löschen</button></div>
+</div>
+<p id="toast" role="status"></p>
+
+<dialog id="dPause">
+  <h2 id="pauseT">Pause</h2>
+  <div class="row" id="pauseB"><button id="bGo" class="main">Weiter</button><button id="bRe">Neu starten</button><button id="bMenu">Menü</button></div>
+  <label for="vM">Musik<input id="vM" type="range" min="0" max="1" step=".05"></label>
+  <label for="vF">Geräusche<input id="vF" type="range" min="0" max="1" step=".05"></label>
+  <label for="calm" class="chk"><input id="calm" type="checkbox">Weniger Blitzen und Wackeln</label>
+  <table><tbody>
+    <tr><th>Springen</th><td>Leertaste, W, Pfeil hoch, Klick</td></tr>
+    <tr><th>Pause</th><td>P oder Esc</td></tr>
+    <tr><th>Neu starten</th><td>R</td></tr>
+    <tr><th>Checkpoint setzen, löschen</th><td>C, X (beim Üben)</td></tr>
+  </tbody></table>
+  <div class="row"><button id="bFull">Vollbild</button><button id="bClose" class="main">Fertig</button></div>
+</dialog>
+
+<dialog id="dFig">
+  <h2>Deine Figur</h2>
+  <canvas id="prev" width="640" height="160" role="img" aria-label="Vorschau als Würfel, Schiff, Kugel und Welle"></canvas>
+  <div id="icons" class="grid" role="group" aria-label="Form"></div>
+  <p class="lab" id="unlock"></p>
+  <p class="lab">Hauptfarbe</p><div id="col0" class="sw" role="group" aria-label="Hauptfarbe"></div>
+  <p class="lab">Zweitfarbe</p><div id="col1" class="sw" role="group" aria-label="Zweitfarbe"></div>
+  <div class="row"><button class="main" id="bFigOk">Fertig</button></div>
+</dialog>
+
+<dialog id="dWin">
+  <h2 id="winT">Geschafft!</h2>
+  <canvas id="winC" width="360" height="120" role="img"></canvas>
+  <p id="winS"></p>
+  <div class="row"><button id="bNext" class="main">Nächstes Level</button><button id="bAgain">Nochmal</button><button id="bWinMenu">Menü</button></div>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="demo.js"></script>
+<script src="music.js"></script>
+<script src="draw.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
