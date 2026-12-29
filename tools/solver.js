@@ -1,6 +1,7 @@
 /* Prüft, ob jedes Level samt aller Münzen schaffbar ist: node tools/solver.js
-   Eingaben sind nur alle `gran` Physikschritte erlaubt (4,17 ms je Schritt) – so bleiben die Zeitfenster menschlich. */
-const E = require('../engine.js'), LEVELS = require('../levels.js');
+   Eingaben sind nur alle `gran` Physikschritte erlaubt (4,17 ms je Schritt) – so bleiben die Zeitfenster menschlich.
+   Nutzt alle Prozessorkerne. */
+const E = require('../engine.js');
 function solve(def, gran, phase, margin, wantCoins) {
   const L = E.build(def), all = (1 << L.coins.length) - 1;
   let set = [Object.assign(E.fresh(), { n: 0, up: null })];
@@ -28,10 +29,21 @@ function solve(def, gran, phase, margin, wantCoins) {
   }
 }
 module.exports = solve;
-if (require.main === module) LEVELS.forEach((d, n) => {
-  if (d.seq.some(c => c.some(r => r.length !== 16))) console.log('Zeilenlänge falsch', d.name, d.seq.findIndex(c => c.some(r => r.length !== 16)));
-  const gran = [24, 16, 12][n], m = [.08, .06, .04][n], fails = [];
-  for (let p = 0; p < gran; p += 4) { const r = solve(d, gran, p, m, false); if (!r.ok) fails.push(`Phase ${p}: Takt ${r.bar} Spalte ${r.col}`); }
+const { Worker, isMainThread, parentPort } = require('worker_threads');
+function check(n) {
+  const d = require('../worlds.js').list[n], h = d.d ?? [.1, .45, .8][n], gran = d.d === undefined ? [24, 16, 12][n] : Math.round((25 - 14 * h) / 4) * 4;
+  const seq = d.seq, fails = [], bad = seq.findIndex(c => c.some(r => r.length !== 16));
+  if (bad >= 0) fails.push('Zeilenlänge in Takt ' + bad);
+  for (let p = 0; p < gran; p += 4) { const r = solve(d, gran, p, d.d === undefined ? [.08, .06, .04][n] : .08 - .04 * h, false); if (!r.ok) fails.push(`Phase ${p}: Takt ${r.bar} Spalte ${r.col}`); }
   const c = solve(d, 8, 0, 0, true);
-  console.log(d.name, d.seq.length, 'Takte', (d.seq.length * 4 * 60 / d.bpm).toFixed(0) + 's', `Raster ${(gran / .24 / d.bpm * 150).toFixed(0)}ms:`, fails.length ? fails : 'schaffbar', '| alle Münzen:', c.ok ? 'ja' : c);
-});
+  if (!c.ok) fails.push(`Münzen: Takt ${c.bar}`); if (E.build(d).coins.length !== 3) fails.push('nicht genau 3 Münzen');
+  return [!fails.length, `${d.name.padEnd(17)} ${d.grade.padEnd(7)} ${seq.length} Takte ${(seq.length * 240 / d.bpm).toFixed(0)}s, Raster ${(gran / .24 / d.bpm * 150).toFixed(0)}ms: ${fails.join('; ') || 'schaffbar, alle Münzen'}`];
+}
+if (require.main === module && isMainThread) {
+  const N = require('../worlds.js').list.length - 1, out = []; let next = 0, done = 0;
+  for (let k = 0; k < require('os').cpus().length; k++) {
+    const w = new Worker(__filename), feed = () => next < N ? w.postMessage(next++) : w.terminate();
+    w.on('message', ([n, r]) => { out[n] = r; if (++done === N) { out.forEach(r => console.log(r[1])); const bad = out.filter(r => !r[0]).length; console.log(bad ? bad + ' Levels mit Fehlern' : `Alle ${N} Levels in Ordnung`); process.exitCode = bad ? 1 : 0; } feed(); });
+    feed();
+  }
+} else if (!isMainThread && require.main === module || !isMainThread && process.argv[1] === __filename) parentPort.on('message', n => parentPort.postMessage([n, check(n)]));

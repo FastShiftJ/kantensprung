@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kantensprung</title>
-<meta name="claude:search" content="Kantensprung ist ein Rhythmus-Plattformspiel im Stil von Geometry Dash. Ein Würfel läuft von selbst, man springt per Tippen, Klick oder Leertaste im Takt über Stacheln, Blöcke und Sägen und wird zu Schiff, Kugel oder Welle. Drei Levels mit eigener Musik und kräftigen Scherenschnitt-Farben, Übungsmodus mit Checkpoints, Münzen und wählbare Figuren.">
+<meta name="claude:search" content="Kantensprung ist ein Rhythmus-Plattformspiel im Stil von Geometry Dash. Ein Würfel läuft von selbst, man springt per Tippen, Klick oder Leertaste im Takt über Stacheln, Blöcke und Sägen und wird zu Schiff, Kugel, Welle oder Ufo. 53 Levels in sechs Welten mit eigener Musik und kräftigen Scherenschnitt-Farben, ein Endlosmodus mit Punkterekord, Übungsmodus mit Checkpoints, Münzen und wählbare Figuren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Unbounded:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -17,16 +17,19 @@
     <nav><button id="bFig" class="ghost">Figur</button><button id="bSet" class="ghost">Einstellungen</button></nav>
   </header>
   <section id="sheet">
+    <div id="worlds" role="group" aria-label="Welt wählen"></div>
     <div id="tabs" role="group" aria-label="Level wählen"></div>
     <div id="info">
-      <div class="bars">
+      <div class="title"><h2 id="lvName"></h2><span id="lvGrade"></span></div>
+      <p id="record" hidden></p>
+      <div class="bars" id="stats">
         <div><span>Normal</span><i><b id="mN"></b></i><em id="tN"></em></div>
         <div><span>Übung</span><i><b id="mP"></b></i><em id="tP"></em></div>
       </div>
       <canvas id="coins" width="180" height="60" role="img"></canvas>
       <div class="go"><button id="bPlay" class="main">Spielen</button><button id="bPrac">Üben</button></div>
     </div>
-    <p id="hint">Tippen, klicken oder Leertaste springt. Gedrückt halten springt weiter oder lässt Schiff und Welle steigen.</p>
+    <p id="hint">Tippen, klicken oder Leertaste springt. Halten lässt Schiff und Welle steigen, das Ufo braucht einzelne Tipper.</p>
   </section>
 </main>
 
@@ -54,7 +57,7 @@
 
 <dialog id="dFig">
   <h2>Deine Figur</h2>
-  <canvas id="prev" width="640" height="160" role="img" aria-label="Vorschau als Würfel, Schiff, Kugel und Welle"></canvas>
+  <canvas id="prev" width="800" height="160" role="img" aria-label="Vorschau als Würfel, Schiff, Kugel, Welle und Ufo"></canvas>
   <div id="icons" class="grid" role="group" aria-label="Form"></div>
   <p class="lab" id="unlock"></p>
   <p class="lab">Hauptfarbe</p><div id="col0" class="sw" role="group" aria-label="Hauptfarbe"></div>
@@ -71,6 +74,9 @@
 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="gen.js"></script>
+<script src="campaign.js"></script>
+<script src="worlds.js"></script>
 <script src="demo.js"></script>
 <script src="music.js"></script>
 <script src="draw.js"></script>
